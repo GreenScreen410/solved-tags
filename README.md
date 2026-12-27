@@ -53,7 +53,7 @@ Chrome 111 이상 또는 Firefox 128 이상을 지원합니다.
 
 **ZIP으로 설치하기**
 
-1. [Chrome용 v1.4.3 ZIP](https://github.com/GreenScreen410/solved-tags/releases/download/v1.4.3/solved-tags-1.4.3-chrome.zip) 다운로드
+1. [Chrome용 v1.4.4 ZIP](https://github.com/GreenScreen410/solved-tags/releases/download/v1.4.4/solved-tags-1.4.4-chrome.zip) 다운로드
 2. 압축 해제
 3. Chrome에서 `chrome://extensions` 접속
 4. 우측 상단 **개발자 모드** 활성화
@@ -66,7 +66,7 @@ Chrome 111 이상 또는 Firefox 128 이상을 지원합니다.
 
 **ZIP으로 설치하기**
 
-1. [Firefox용 v1.4.3 ZIP](https://github.com/GreenScreen410/solved-tags/releases/download/v1.4.3/solved-tags-1.4.3-firefox.zip) 다운로드
+1. [Firefox용 v1.4.4 ZIP](https://github.com/GreenScreen410/solved-tags/releases/download/v1.4.4/solved-tags-1.4.4-firefox.zip) 다운로드
 2. Firefox에서 `about:debugging#/runtime/this-firefox` 접속
 3. **임시 부가 기능 로드** 클릭
 4. 다운로드한 ZIP 파일 선택
@@ -106,9 +106,12 @@ cd solved-tags
 npm ci
 ```
 
-### 빌드
+### 테스트 및 빌드
 
 ```bash
+# 기여 페이지와 필터 미리보기 테스트
+npm test
+
 # Chrome용 빌드
 npm run build
 

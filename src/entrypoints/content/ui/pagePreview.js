@@ -1,11 +1,12 @@
+import { CONTRIBUTION_LINK } from '../layout.js';
+
 // Until the frame paints, show the leading matches that are already on the
 // current solved.ac page. Only problems with a single vote are unambiguous.
 export function showPagePreview(native, problemIds) {
   if (!native || !problemIds[0]) return;
-  const selector = 'a[href*="/p/"][href$="/contributions"]';
   for (const list of native.children) {
     if (list.matches('[data-solved-tags-toolbar], .solved-tags-panel')) continue;
-    const links = list.querySelectorAll(selector);
+    const links = list.querySelectorAll(CONTRIBUTION_LINK);
     if (!links.length) continue;
 
     const rows = new Map();

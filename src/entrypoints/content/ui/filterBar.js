@@ -13,7 +13,10 @@ const SORT_CHOICES = [
 ];
 
 export function createFilterBar({ onLoad, onExport }) {
+  const field = document.createElement('div');
+  field.dataset.solvedTagsField = '';
   const trigger = document.createElement('button');
+  field.append(trigger);
   trigger.type = 'button';
   trigger.dataset.solvedTagsTrigger = '';
   trigger.setAttribute('aria-haspopup', 'dialog');
@@ -252,13 +255,14 @@ export function createFilterBar({ onLoad, onExport }) {
 
   return {
     root,
+    field,
     trigger,
     get needsData() {
       return activeTags.size > 0 || !menu.hidden;
     },
     destroy() {
       closeMenu();
-      trigger.remove();
+      field.remove();
       nativeResults.clear();
     },
     prepare: nativeResults.prepare,

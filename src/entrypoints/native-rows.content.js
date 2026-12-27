@@ -1,3 +1,5 @@
+import { CONTRIBUTION_LINK, findContributionLayout } from './content/layout.js';
+
 // Run solved.ac's own contribution list in a same-origin results frame.
 // The website owns the row markup, CSS, translations, and tooltip behavior.
 const FRAME_NAME = 'solved-tags-results';
@@ -266,7 +268,7 @@ export default defineContentScript({
     }
 
     function indexRows(candidate) {
-      const links = candidate.querySelectorAll('a[href*="/p/"][href$="/contributions"]');
+      const links = candidate.querySelectorAll(CONTRIBUTION_LINK);
       if (!records.length || links.length !== records.length) return null;
       const rows = new Map();
       for (let i = 0; i < records.length; i++) {
@@ -294,10 +296,7 @@ export default defineContentScript({
       if (!served || failed) return;
       if (list?.isConnected && !changes.some(change => change.target === list)) return;
 
-      // The native list and the controls are direct children of the stack
-      // following the route title. Ignore controls and the initial skeleton.
-      const heading = document.querySelector('main > :not([aria-hidden="true"]) > :is(h1,h2)');
-      const stack = heading?.nextElementSibling;
+      const { stack } = findContributionLayout(document.querySelector('main')) ?? {};
       for (const candidate of stack?.children ?? []) {
         const index = indexRows(candidate);
         if (!index) continue;

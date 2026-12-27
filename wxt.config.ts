@@ -3,7 +3,10 @@ import { defineConfig } from 'wxt';
 export default defineConfig({
   srcDir: 'src',
   outDir: '.output-v4',
-  zip: { excludeSources: ['_backup/**'] },
+  zip: {
+    includeSources: ['tests/**/*.test.js'],
+    excludeSources: ['_backup/**', 'docs/chrome-web-store/**'],
+  },
   manifest: ({ browser }) => ({
     ...(browser === 'chrome' && { minimum_chrome_version: '111', permissions: ['scripting'] }),
     name: 'solved.tags',

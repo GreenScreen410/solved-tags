@@ -1,10 +1,10 @@
 import { contributionQuery, fetchContributionStats } from './content/api.js';
+import { findContributionLayout } from './content/layout.js';
 import { createFilterBar } from './content/ui/filterBar.js';
 import { exportAsJSON, exportAsCSV } from '@/utils/export.js';
 import './content/content.css';
 
 const CONTRIBUTIONS_ROUTE = /^\/(?:(?<locale>[a-z]{2}(?:-[a-z0-9]+)*)\/)?u\/(?<handle>[^/]+)\/contributions\/?$/i;
-const HEADING_SELECTOR = 'main > :not([aria-hidden="true"]) > :is(h1, h2)';
 const clock = new Intl.DateTimeFormat('ko-KR', { hour: '2-digit', minute: '2-digit' });
 
 function profileFromPath(pathname) {
@@ -29,22 +29,10 @@ function hasLoginPrompt(nativeContent, path) {
   return false;
 }
 
-// Locate the controls by their option values across locales and Chakra class changes.
-function findToolbar(stack) {
-  const only = stack?.querySelector('select option[value="scoring"]')?.closest('[data-part="root"]');
-  const sort = stack?.querySelector('select option[value="recent"]')?.closest('[data-part="root"]');
-  const controls = sort?.parentElement;
-  const template = sort?.querySelector('button[data-part="trigger"]');
-  if (!only || !template || only.parentElement !== controls) return;
-  let toolbar = controls;
-  while (toolbar.parentElement !== stack) toolbar = toolbar.parentElement;
-  return { controls, toolbar, template };
-}
-
 // Firefox can discard the old extension context during an update before its
 // cleanup runs. The page still contains its toolbar, open menu and preview.
 function removePreviousUI() {
-  const previous = document.querySelectorAll('.solved-tags-panel, [data-solved-tags-trigger], body > #solved-tags-options.solved-tags-menu');
+  const previous = document.querySelectorAll('.solved-tags-panel, [data-solved-tags-field], [data-solved-tags-trigger], body > #solved-tags-options.solved-tags-menu');
   if (!previous.length) return;
   for (const node of previous) node.remove();
   for (const row of document.querySelectorAll('[data-solved-tags-preview-row]')) {
@@ -121,40 +109,39 @@ export default defineContentScript({
         return;
       }
       const { ui } = panel;
-      const heading = panel.heading?.isConnected && panel.heading.matches(HEADING_SELECTOR)
-        ? panel.heading : document.querySelector(HEADING_SELECTOR);
-      const stack = heading?.nextElementSibling;
-      if (panel.heading !== heading || panel.stack !== stack) {
+      const main = document.querySelector('main');
+      const scope = main ?? document.body;
+      if (panel.scope !== scope) {
         observer.disconnect();
-        for (let ancestor = heading?.parentElement; ancestor; ancestor = ancestor.parentElement) {
+        for (let ancestor = scope.parentElement; ancestor; ancestor = ancestor.parentElement) {
           observer.observe(ancestor, { childList: true });
         }
-        observer.observe(stack ?? document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
-        panel.heading = heading;
-        panel.stack = stack;
+        observer.observe(scope, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
+        panel.scope = scope;
       }
 
       const previous = panel.mount;
-      if (!previous || previous.stack !== stack || previous.toolbar.parentElement !== stack ||
+      if (!previous || !main?.contains(previous.stack) || previous.toolbar.parentElement !== previous.stack ||
           !previous.toolbar.contains(previous.controls) || !previous.controls.contains(previous.template)) {
-        const next = findToolbar(stack);
+        const next = findContributionLayout(main);
         if (previous) detachToolbar();
         if (next) {
-          panel.mount = { ...next, stack };
-          stack.setAttribute('data-solved-tags-stack', '');
+          panel.mount = next;
+          next.stack.setAttribute('data-solved-tags-stack', '');
           next.toolbar.setAttribute('data-solved-tags-toolbar', '');
           next.controls.setAttribute('data-solved-tags-controls', '');
+          ui.field.className = next.sort.className;
           ui.trigger.className = next.template.className;
         }
       }
       const attachResults = panel.mount && panel.mount.toolbar.nextElementSibling !== ui.root;
       if (panel.mount) {
         const { controls, toolbar } = panel.mount;
-        if (ui.trigger.parentElement !== controls) controls.append(ui.trigger);
+        if (ui.field.parentElement !== controls) controls.append(ui.field);
         if (attachResults) toolbar.after(ui.root);
       }
 
-      const locked = hasLoginPrompt(stack, panel.path);
+      const locked = hasLoginPrompt(main, panel.path);
       const query = contributionQuery(location.search);
       if (locked === panel.locked && query === panel.query) {
         // Moving an iframe restarts its document. Restore the current view if

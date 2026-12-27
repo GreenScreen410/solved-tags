@@ -1,9 +1,10 @@
 {
   "name": "solved-tags",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "description": "solved.ac 기여 페이지에서 메타 태그를 표시합니다.",
   "type": "module",
   "scripts": {
+    "test": "node --test",
     "dev": "wxt",
     "dev:firefox": "wxt --browser firefox",
     "build": "wxt build",
@@ -15,6 +16,7 @@
     "clean": "wxt clean"
   },
   "devDependencies": {
+    "linkedom": "^0.18.12",
     "wxt": "^0.20.7"
   }
 }

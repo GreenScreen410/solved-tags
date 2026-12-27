@@ -1,25 +1,6 @@
-/* Match the native small select controls. The trigger also picks up the
-   solved.ac trigger class at mount time so its theme follows the page. */
-[data-solved-tags-trigger] {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  flex: 0 0 auto;
-  gap: .75rem;
-  width: 8rem;
-  min-height: 36px;
-  padding: 0 10px;
-  border: 1px solid var(--chakra-colors-border, ButtonBorder);
-  border-radius: 4px;
-  background: transparent;
-  color: var(--chakra-colors-fg, CanvasText);
-  font: inherit;
-  font-size: .875rem;
-  font-weight: 400;
-  line-height: 1.25rem;
-  white-space: nowrap;
-  cursor: pointer;
-}
+/* The native select root supplies the trigger's sizing variables, responsive
+   width and theme. Keep the site's own trigger styles for both states. */
+[data-solved-tags-trigger] { white-space: nowrap; cursor: pointer; }
 
 [data-solved-tags-trigger][data-selected] {
   border-color: var(--chakra-colors-primary-solid, Highlight);
@@ -31,17 +12,6 @@
   flex: none;
   color: var(--chakra-colors-fg-muted, GrayText);
 }
-
-/* The host's horizontal Stack defaults to nowrap. Allow the native controls
-   and the additional selector to flow to a second line on narrow pages. */
-[data-solved-tags-toolbar],
-[data-solved-tags-controls] {
-  min-width: 0;
-  max-width: 100%;
-  flex-wrap: wrap !important;
-}
-[data-solved-tags-controls] { justify-content: flex-end; }
-[data-solved-tags-controls] > * { min-width: 0; max-width: 100%; }
 
 .solved-tags-panel,
 .solved-tags-menu {
@@ -64,6 +34,8 @@
 .solved-tags-menu [hidden],
 .solved-tags-panel[data-filtered] ~ :not([data-solved-tags-preview-list]),
 [data-solved-tags-preview-list] > :not([data-solved-tags-preview-row]) { display: none !important; }
+/* The native list now uses block layout. Preview rows need CSS order. */
+[data-solved-tags-preview-list] { display: flex; flex-direction: column; }
 
 .solved-tags-menu {
   position: fixed;
@@ -73,7 +45,7 @@
   overflow: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--st-border);
-  border-radius: .375rem;
+  border-radius: var(--chakra-radii-l2, .5rem);
   padding: .25rem;
   background: var(--st-bg);
   color: var(--st-text);
@@ -196,12 +168,12 @@
 .solved-tags-results button { margin-inline-start: .5rem; }
 .solved-tags-panel [data-more] { width: 100%; margin-top: .75rem; }
 
-@media (max-width: 32rem) {
+@media (max-width: 27rem) {
   [data-solved-tags-toolbar] [data-solved-tags-controls] {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--chakra-spacing-2, .5rem);
     width: 100%;
   }
-  [data-solved-tags-controls] > :is([data-scope="select"], [data-solved-tags-trigger]) { width: 100%; }
+  [data-solved-tags-field] { grid-column: 1 / -1; }
 }
